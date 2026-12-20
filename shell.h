@@ -4,11 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 
 extern char **environ;
 
-int run_shell(char **argv);
+int exec_cmd(char *cmd, char *prog_name);
 
 #endif /* SHELL_H */
