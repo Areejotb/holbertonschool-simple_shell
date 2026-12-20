@@ -10,6 +10,6 @@
 
 extern char **environ;
 
-int exec_cmd(char *cmd, char *prog_name);
+int exec_cmd(char **args, char *prog_name);
 
 #endif /* SHELL_H */
