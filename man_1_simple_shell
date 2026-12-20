@@ -1,0 +1,11 @@
+.TH HSH 1 "December 2026" "Holberton School" "User Commands"
+.SH NAME
+hsh \- simple UNIX command interpreter
+.SH SYNOPSIS
+.B hsh
+.RI [ file ]
+.SH DESCRIPTION
+.B hsh
+is a command-line shell that reads commands from standard input or a script file.
+.SH AUTHOR
+Areej Alotaibi
