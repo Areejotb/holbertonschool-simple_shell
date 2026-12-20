@@ -1,6 +1,27 @@
 #include "shell.h"
 
 /**
+ * trim_spaces - Removes leading and trailing whitespace in place.
+ * @str: String to trim.
+ *
+ * Return: Pointer to trimmed string.
+ */
+static char *trim_spaces(char *str)
+{
+	char *end;
+
+	while (*str == ' ' || *str == '\t' || *str == '\n' || *str == '\r')
+		str++;
+	if (*str == '\0')
+		return (str);
+	end = str + strlen(str) - 1;
+	while (end > str && (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r'))
+		end--;
+	*(end + 1) = '\0';
+	return (str);
+}
+
+/**
  * exec_cmd - Forks and executes a single-word command.
  * @cmd: Full path to the executable.
  * @prog_name: Name of the shell program (argv[0]).
@@ -27,7 +48,7 @@ int exec_cmd(char *cmd, char *prog_name)
 		if (execve(cmd, args, environ) == -1)
 		{
 			perror(prog_name);
-			exit(EXIT_FAILURE);
+			_exit(EXIT_FAILURE);
 		}
 	}
 	else
@@ -46,7 +67,7 @@ int exec_cmd(char *cmd, char *prog_name)
  */
 int main(int argc, char **argv)
 {
-	char *line = NULL;
+	char *line = NULL, *cmd;
 	size_t len = 0;
 	ssize_t nread;
 	int interactive;
@@ -65,11 +86,10 @@ int main(int argc, char **argv)
 				write(STDOUT_FILENO, "\n", 1);
 			break;
 		}
-		if (line[nread - 1] == '\n')
-			line[nread - 1] = '\0';
-		if (line[0] == '\0')
+		cmd = trim_spaces(line);
+		if (*cmd == '\0')
 			continue;
-		exec_cmd(line, argv[0]);
+		exec_cmd(cmd, argv[0]);
 	}
 	free(line);
 	return (0);
