@@ -1,110 +1,71 @@
 #include "shell.h"
 
-/**
- * parse_args - Splits a command line into arguments.
- * @line: Input line to tokenize.
- *
- * Return: NULL-terminated array of arguments, or NULL on failure.
- */
-static char **parse_args(char *line)
-{
-	char **args;
-	char *token;
-	size_t cap = 16, i = 0;
-
-	args = malloc(sizeof(char *) * cap);
-	if (!args)
-		return (NULL);
-	token = strtok(line, " \t\r\n");
-	while (token)
-	{
-		if (i + 1 >= cap)
-		{
-			char **tmp;
-
-			cap *= 2;
-			tmp = realloc(args, sizeof(char *) * cap);
-			if (!tmp)
-			{
-				free(args);
-				return (NULL);
-			}
-			args = tmp;
-		}
-		args[i++] = token;
-		token = strtok(NULL, " \t\r\n");
-	}
-	args[i] = NULL;
-	return (args);
-}
+const char *g_prog_name = "hsh";
 
 /**
- * exec_cmd - Forks and executes a command with arguments.
- * @args: NULL-terminated argument vector.
- * @prog_name: Name of the shell program (argv[0]).
- *
- * Return: 0 on success, -1 on fork failure.
- */
-int exec_cmd(char **args, char *prog_name)
+* shell-loop - enfinty loop to get line
+* @envp: environment
+*
+* Return: last exit status
+*/
+static int shell_loop(char **envp)
 {
-	pid_t pid;
-	int status;
+	char *line = NULL;
+	size_t cap = 0;
+	char **argv = NULL;
+	char *path = NULL;
+	int count = 0, status = 0;
 
-	pid = fork();
-	if (pid == -1)
+	while (read_line(&line, &cap))
 	{
-		perror(prog_name);
-		return (-1);
-	}
-	if (pid == 0)
-	{
-		if (execve(args[0], args, environ) == -1)
-		{
-			perror(prog_name);
-			_exit(EXIT_FAILURE);
-		}
-	}
-	else
-	{
-		wait(&status);
-	}
-	return (0);
-}
-
-/**
- * main - Entry point for simple shell.
- * @argc: Argument count.
- * @argv: Argument vector.
- *
- * Return: Always 0.
- */
-int main(int argc, char **argv)
-{
-	char *line = NULL, **args;
-	size_t len = 0;
-	ssize_t nread;
-	int interactive;
-
-	(void)argc;
-	interactive = isatty(STDIN_FILENO);
-	while (1)
-	{
-		if (interactive)
-			write(STDOUT_FILENO, "#cisfun$ ", 9);
-		nread = getline(&line, &len, stdin);
-		if (nread == -1)
-		{
-			if (interactive)
-				write(STDOUT_FILENO, "\n", 1);
-			break;
-		}
-		args = parse_args(line);
-		if (!args)
+		argv = tokenize(line, &count);
+		if (!argv)
 			continue;
-		if (args[0])
-			exec_cmd(args, argv[0]);
-		free(args);
+		if (is_builtin(argv[0]))
+		{
+			status = handle_builtin(argv, envp, status);
+			if (status == -1)
+			{
+				free_argv(argv);
+				break;
+			}
+		}
+		else
+		{
+			path = resolve_path(argv[0], envp);
+			if (!path)
+				print_not_found(g_prog_name, argv[0]);
+			else
+			{
+				argv[0] = path;
+				status = execute_command(argv, envp, g_prog_name);
+				free(path);
+			}
+		}
+		free_argv(argv);
 	}
 	free(line);
-	return (0);
+	return (status);
+}
+
+}
+
+
+/**
+* main - start point
+* @argc: arg count
+* @argv: arg vector
+* @envp: environment
+*
+* Return: last comand status
+*/
+
+int main(int argc, char **argv, char **envp)
+{
+	(void)argc;
+
+	if (argv && argv[0])
+		g_prog_name = argv[0];
+
+	return (shell_loop(envp));
 }

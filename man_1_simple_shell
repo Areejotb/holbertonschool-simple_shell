@@ -9,3 +9,4 @@ hsh \- simple UNIX command interpreter
 is a command-line shell that reads commands from standard input or a script file.
 .SH AUTHOR
 Areej Alotaibi
+Yazan algarni
