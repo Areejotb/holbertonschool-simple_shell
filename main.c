@@ -48,6 +48,8 @@ static int shell_loop(char **envp)
 		free_argv(argv);
 	}
 	free(line);
+	if (status == -1)
+    status = 0;
 	return (status);
 }
 
