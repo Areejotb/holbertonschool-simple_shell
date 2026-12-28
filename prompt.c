@@ -35,4 +35,4 @@ int read_line(char **line, size_t *cap)
 	strip_newline(*line);
 	return (1);
 }
-```
+

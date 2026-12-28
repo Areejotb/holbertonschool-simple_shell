@@ -48,7 +48,7 @@ static int shell_loop(char **envp)
 	return (status);
 }
 
-}
+
 
 
 /**
