@@ -23,12 +23,12 @@ static int shell_loop(char **envp)
 			continue;
 		if (is_builtin(argv[0]))
 		{
-			status = handle_builtin(argv, envp, status);
-			if (status == -1)
+			if (strcmp(argv[0], "exit") == 0)
 			{
 				free_argv(argv);
 				break;
 			}
+			status = handle_builtin(argv, envp, status);
 		}
 		else
 		{
@@ -49,7 +49,7 @@ static int shell_loop(char **envp)
 	}
 	free(line);
 	if (status == -1)
-    status = 0;
+    	status = 0;
 	return (status);
 }
 
