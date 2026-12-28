@@ -34,7 +34,10 @@ static int shell_loop(char **envp)
 		{
 			path = resolve_path(argv[0], envp);
 			if (!path)
+			{
 				print_not_found(g_prog_name, argv[0]);
+				status = 127;
+			}
 			else
 			{
 				argv[0] = path;
